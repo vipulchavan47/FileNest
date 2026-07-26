@@ -1,12 +1,12 @@
 # FileNest
 
-A secure cloud storage REST API built with Spring Boot that allows users to upload, organize, share, and manage files with storage quotas, content deduplication, and secure public sharing.
-
+A secure cloud storage REST API built with Spring Boot that enables authenticated users to upload, organize, share, and manage files with JWT authentication, storage quotas, content deduplication, and secure public sharing.
 ---
 
 ## Features
 
-- User registration, login and logout using session-based authentication
+- User registration and login using JWT authentication
+- Stateless authentication with Spring Security
 - Upload, download, rename and delete files
 - Nested folder hierarchy with recursive traversal
 - SHA-256 based file deduplication to reduce disk usage
@@ -25,7 +25,7 @@ A secure cloud storage REST API built with Spring Boot that allows users to uplo
 |------------|-------------------|
 | Language | Java 21           |
 | Framework | Spring Boot 4.1.0 |
-| Security | Spring Security (Session Authentication + BCrypt) |
+| Security | Spring Security (JWT Authentication + BCrypt) |
 | Database | PostgreSQL (Neon) |
 | ORM | Spring Data JPA / Hibernate |
 | Documentation | SpringDoc OpenAPI (Swagger UI) |
@@ -148,17 +148,12 @@ Response
 | GET | `/folders` | Yes | List root folders |
 | GET | `/folders/{id}` | Yes | Get folder recursively |
 
----
-
-## Architecture
-
-![Architecture](images/architecture-diagram.svg)
 
 ---
 
 ## Security
 
-- Session-based authentication
+- JWT-based authentication
 - BCrypt password hashing
 - Spring Security
 - Bucket4j rate limiting
