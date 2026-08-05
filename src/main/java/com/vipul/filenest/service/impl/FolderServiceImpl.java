@@ -11,6 +11,7 @@ import com.vipul.filenest.exception.UnauthorizedAccessException;
 import com.vipul.filenest.mapper.EntityMapper;
 import com.vipul.filenest.repository.FolderRepository;
 import com.vipul.filenest.repository.UserRepository;
+import com.vipul.filenest.service.FileService;
 import com.vipul.filenest.service.FolderService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,10 +24,12 @@ public class FolderServiceImpl implements FolderService {
 
     private final FolderRepository folderRepository;
     private final UserRepository userRepository;
+    private final FileService fileService;
 
-    public FolderServiceImpl(FolderRepository folderRepository, UserRepository userRepository) {
+    public FolderServiceImpl(FolderRepository folderRepository, UserRepository userRepository, FileService fileService) {
         this.folderRepository = folderRepository;
         this.userRepository = userRepository;
+        this.fileService = fileService;
     }
 
     @Override
@@ -100,6 +103,30 @@ public class FolderServiceImpl implements FolderService {
     public void deleteFolder(Long folderId, Long ownerId) {
         Folder folder = folderRepository.findByIdAndOwnerId(folderId, ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Folder not found"));
+        
+        deleteFolderRecursively(folder, ownerId);
+    }
+
+    private void deleteFolderRecursively(Folder folder, Long ownerId) {
+        if (folder == null) return;
+
+        // Delete all files in this folder
+        if (folder.getFiles() != null && !folder.getFiles().isEmpty()) {
+            folder.getFiles().stream()
+                    .map(file -> file.getId())
+                    .collect(Collectors.toList())
+                    .forEach(fileId -> fileService.deleteFile(fileId, ownerId));
+        }
+
+        // Recursively delete all subfolders
+        if (folder.getSubFolders() != null && !folder.getSubFolders().isEmpty()) {
+            folder.getSubFolders().stream()
+                    .map(subFolder -> subFolder.getId())
+                    .collect(Collectors.toList())
+                    .forEach(subFolderId -> deleteFolderRecursively(folderRepository.findById(subFolderId).orElse(null), ownerId));
+        }
+
+        // Finally delete the folder itself
         folderRepository.delete(folder);
     }
 }
