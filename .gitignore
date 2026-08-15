@@ -33,6 +33,8 @@ build/
 .vscode/
 
 /storage/
+/benchmark
 /src/main/resources/application-neon.properties
 /src/main/resources/application-dev.properties
 /src/main/resources/application-prod.properties
+/src/main/resources/application-benchmark.properties
